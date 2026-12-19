@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -8,6 +7,9 @@ import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import Budgets from './pages/Budgets'
 import Reports from './pages/Reports'
+import RecurringTransactions from './pages/RecurringTransactions'
+import SavingsGoals from './pages/SavingsGoals'
+
 import { getToday } from './utils/formatters'
 
 // Initial transactions
@@ -80,10 +82,87 @@ function getSavedTransactions() {
   }
 }
 
+function getSavedRecurringTransactions() {
+  try {
+    const saved = localStorage.getItem(
+      'spendwise-recurring-transactions'
+    )
+
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+// Load saved goals from localStorage.
+function getSavedGoals() {
+  try {
+    const saved = localStorage.getItem('spendwise-savings-goals')
+
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+// Calculate the next occurrence of a recurring transaction.
+function getNextDueDate(dateString, frequency) {
+  const [year, month, day] = dateString.split('-').map(Number)
+
+  const date = new Date(Date.UTC(year, month - 1, day))
+
+  if (frequency === 'daily') {
+    date.setUTCDate(date.getUTCDate() + 1)
+  }
+
+  if (frequency === 'weekly') {
+    date.setUTCDate(date.getUTCDate() + 7)
+  }
+
+  if (frequency === 'monthly') {
+    const nextMonth = new Date(
+      Date.UTC(year, month, 1)
+    )
+
+    const lastDay = new Date(
+      Date.UTC(
+        nextMonth.getUTCFullYear(),
+        nextMonth.getUTCMonth() + 1,
+        0
+      )
+    ).getUTCDate()
+
+    nextMonth.setUTCDate(Math.min(day, lastDay))
+
+    return nextMonth.toISOString().slice(0, 10)
+  }
+
+  if (frequency === 'yearly') {
+    const nextYear = year + 1
+
+    const lastDay = new Date(
+      Date.UTC(nextYear, month, 0)
+    ).getUTCDate()
+
+    const nextDate = new Date(
+      Date.UTC(nextYear, month - 1, Math.min(day, lastDay))
+    )
+
+    return nextDate.toISOString().slice(0, 10)
+  }
+
+  return date.toISOString().slice(0, 10)
+}
+
 function App() {
   const [transactions, setTransactions] = useState(
     getSavedTransactions
   )
+
+  const [recurringTransactions, setRecurringTransactions] =
+    useState(getSavedRecurringTransactions)
+
+  const [goals, setGoals] = useState(getSavedGoals)
 
   const [activePage, setActivePage] = useState('dashboard')
   const [showForm, setShowForm] = useState(false)
@@ -103,6 +182,7 @@ function App() {
     new Date(getToday().slice(0, 7) + '-01T00:00:00')
   )
 
+  // Save normal transactions.
   useEffect(() => {
     localStorage.setItem(
       'spendwise-transactions',
@@ -110,6 +190,85 @@ function App() {
     )
   }, [transactions])
 
+  // Save recurring transaction rules.
+  useEffect(() => {
+    localStorage.setItem(
+      'spendwise-recurring-transactions',
+      JSON.stringify(recurringTransactions)
+    )
+  }, [recurringTransactions])
+
+  // Save savings goals.
+  useEffect(() => {
+    localStorage.setItem(
+      'spendwise-savings-goals',
+      JSON.stringify(goals)
+    )
+  }, [goals])
+
+  // Automatically generate transactions when they become due.
+  useEffect(() => {
+    const today = getToday()
+    const generatedTransactions = []
+
+    const updatedRecurringTransactions = recurringTransactions.map(
+      (recurring) => {
+        if (!recurring.active) {
+          return recurring
+        }
+
+        let nextDueDate = recurring.nextDueDate || recurring.startDate
+
+        while (nextDueDate <= today) {
+          generatedTransactions.push({
+            id: `${recurring.id}-${nextDueDate}`,
+            name: recurring.name,
+            category: recurring.category,
+            date: nextDueDate,
+            amount: Number(recurring.amount),
+            type: recurring.type,
+            recurring: true,
+            recurringId: recurring.id,
+          })
+
+          nextDueDate = getNextDueDate(
+            nextDueDate,
+            recurring.frequency
+          )
+        }
+
+        return {
+          ...recurring,
+          nextDueDate,
+        }
+      }
+    )
+
+    if (generatedTransactions.length > 0) {
+      setTransactions((previous) => {
+        const existingIds = new Set(
+          previous.map((transaction) => String(transaction.id))
+        )
+
+        const newTransactions = generatedTransactions.filter(
+          (transaction) => !existingIds.has(String(transaction.id))
+        )
+
+        return [...newTransactions, ...previous]
+      })
+    }
+
+    if (
+      updatedRecurringTransactions.some(
+        (item, index) =>
+          item.nextDueDate !== recurringTransactions[index].nextDueDate
+      )
+    ) {
+      setRecurringTransactions(updatedRecurringTransactions)
+    }
+  }, [recurringTransactions])
+
+  // Calculate total income.
   const totalIncome = transactions
     .filter((transaction) => transaction.type === 'income')
     .reduce(
@@ -117,6 +276,7 @@ function App() {
       0
     )
 
+  // Calculate total expenses.
   const totalExpenses = transactions
     .filter((transaction) => transaction.type === 'expense')
     .reduce(
@@ -124,11 +284,17 @@ function App() {
       0
     )
 
+  // Total money after recorded income and expenses.
   const balance = totalIncome - totalExpenses
 
-  const recentTransactions = [...transactions]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 5)
+  // Money currently allocated to savings goals.
+  const reservedSavings = goals.reduce(
+    (total, goal) => total + Number(goal.savedAmount || 0),
+    0
+  )
+
+  // Money that is still available to spend.
+  const availableBalance = balance - reservedSavings
 
   const firstDay = new Date(
     calendarMonth.getFullYear(),
@@ -159,12 +325,14 @@ function App() {
   function openAddForm() {
     setEditingId(null)
     setType('expense')
+
     setFormData({
       name: '',
       amount: '',
       category: 'Food',
       date: getToday(),
     })
+
     setError('')
     setCalendarOpen(false)
     setShowForm(true)
@@ -173,12 +341,14 @@ function App() {
   function openEditForm(transaction) {
     setEditingId(transaction.id)
     setType(transaction.type)
+
     setFormData({
       name: transaction.name,
       amount: String(transaction.amount),
       category: transaction.category,
       date: transaction.date,
     })
+
     setError('')
     setCalendarOpen(false)
     setShowForm(true)
@@ -289,6 +459,99 @@ function App() {
     setCalendarOpen(false)
   }
 
+  // Add a new recurring transaction rule.
+  function handleAddRecurring(data) {
+    const newRecurring = {
+      ...data,
+      id: Date.now(),
+      active: true,
+      nextDueDate: data.startDate,
+    }
+
+    setRecurringTransactions((previous) => [
+      ...previous,
+      newRecurring,
+    ])
+  }
+
+  // Pause or resume a recurring rule.
+  function handleToggleRecurring(id) {
+    setRecurringTransactions((previous) =>
+      previous.map((item) =>
+        item.id === id
+          ? { ...item, active: !item.active }
+          : item
+      )
+    )
+  }
+
+  // Delete a recurring rule.
+  function handleDeleteRecurring(id) {
+    setRecurringTransactions((previous) =>
+      previous.filter((item) => item.id !== id)
+    )
+  }
+
+  // Create a new savings goal.
+  function handleAddGoal(goalData) {
+    setGoals((previous) => [
+      ...previous,
+      goalData,
+    ])
+  }
+
+  // Update an existing savings goal.
+  function handleUpdateGoal(id, updatedData) {
+    setGoals((previous) =>
+      previous.map((goal) =>
+        goal.id === id
+          ? { ...goal, ...updatedData }
+          : goal
+      )
+    )
+  }
+
+  // Delete a savings goal.
+  // Its reserved money is automatically released.
+  function handleDeleteGoal(id) {
+    setGoals((previous) =>
+      previous.filter((goal) => goal.id !== id)
+    )
+  }
+
+  // Add money to a savings goal only if enough balance is available.
+  function handleAddContribution(id, amount) {
+    const contribution = Number(amount)
+
+    if (!Number.isFinite(contribution) || contribution <= 0) {
+      window.alert('Please enter a valid contribution amount.')
+      return
+    }
+
+    if (contribution > availableBalance) {
+      window.alert(
+        `Insufficient available balance. You currently have ${availableBalance.toLocaleString('en-IN', {
+          style: 'currency',
+          currency: 'INR',
+          maximumFractionDigits: 2,
+        })} available.`
+      )
+      return
+    }
+
+    setGoals((previous) =>
+      previous.map((goal) =>
+        goal.id === id
+          ? {
+              ...goal,
+              savedAmount:
+                Number(goal.savedAmount || 0) + contribution,
+            }
+          : goal
+      )
+    )
+  }
+
   return (
     <div className="app-layout">
       <Sidebar
@@ -298,10 +561,11 @@ function App() {
 
       {activePage === 'dashboard' && (
         <Dashboard
-          transactions={recentTransactions}
+          transactions={transactions}
           totalIncome={totalIncome}
           totalExpenses={totalExpenses}
           balance={balance}
+          goals={goals}
           onAddTransaction={openAddForm}
           onEditTransaction={openEditForm}
           onDeleteTransaction={handleDelete}
@@ -323,6 +587,25 @@ function App() {
 
       {activePage === 'reports' && (
         <Reports transactions={transactions} />
+      )}
+
+      {activePage === 'recurring-transactions' && (
+        <RecurringTransactions
+          recurringTransactions={recurringTransactions}
+          onAddRecurring={handleAddRecurring}
+          onToggleRecurring={handleToggleRecurring}
+          onDeleteRecurring={handleDeleteRecurring}
+        />
+      )}
+
+      {activePage === 'savings-goals' && (
+        <SavingsGoals
+          goals={goals}
+          onAddGoal={handleAddGoal}
+          onUpdateGoal={handleUpdateGoal}
+          onDeleteGoal={handleDeleteGoal}
+          onAddContribution={handleAddContribution}
+        />
       )}
 
       {showForm && (

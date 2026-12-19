@@ -2180,3 +2180,745 @@
     height: 40px;
   }
 }
+
+/* =========================================
+   RECURRING TRANSACTIONS PAGE
+   ========================================= */
+
+.main-content:has(.recurring-list) .summary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.main-content:has(.recurring-list) .summary-card {
+  padding: 25px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(37, 42, 38, 0.025);
+}
+
+.main-content:has(.recurring-list) .summary-card p {
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.main-content:has(.recurring-list) .summary-card h2 {
+  font-size: 27px;
+  color: #315C45;
+}
+
+/* Add recurring form */
+
+.recurring-form-card {
+  background: #FFFFFF;
+  border: 1px solid #E8EBE6;
+  border-radius: 14px;
+  padding: 27px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 15px rgba(37, 42, 38, 0.025);
+  animation: recurringFadeIn 0.25s ease;
+}
+
+.recurring-form-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #252A26;
+}
+
+.recurring-form-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.recurring-form-card .form-group {
+  margin-bottom: 19px;
+}
+
+.recurring-form-card .form-group label {
+  color: #424B44;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.recurring-form-card .form-group input,
+.recurring-form-card .form-group select {
+  height: 45px;
+  border-color: #E5EAE4;
+  background: #FBFCFB;
+  border-radius: 9px;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.recurring-form-card .form-group input:focus,
+.recurring-form-card .form-group select:focus {
+  background: #FFFFFF;
+  border-color: #315C45;
+  box-shadow: 0 0 0 3px rgba(49, 92, 69, 0.07);
+}
+
+.recurring-form-card .form-error,
+.recurring-form-card .add-button {
+  grid-column: 1 / -1;
+}
+
+.recurring-form-card .add-button {
+  justify-self: start;
+  min-width: 210px;
+  margin-top: 4px;
+}
+
+/* Recurring transaction list */
+
+.recurring-list {
+  background: #FFFFFF;
+  border: 1px solid #E8EBE6;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(37, 42, 38, 0.025);
+}
+
+.recurring-list > h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #252A26;
+}
+
+.recurring-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid #EDF0EC;
+  transition: background 0.2s;
+}
+
+.recurring-item:first-of-type {
+  border-top: 1px solid #EDF0EC;
+}
+
+.recurring-item-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.recurring-item-details h3 {
+  color: #252A26;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.recurring-item-details p {
+  color: #858D87;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.recurring-item-details small {
+  color: #9AA19B;
+  font-size: 11px;
+}
+
+/* Recurring transaction actions */
+
+.recurring-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 13px;
+  flex-shrink: 0;
+}
+
+.recurring-item-actions strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #A65B55;
+}
+
+.recurring-item:has(.status-active) .recurring-item-actions strong {
+  color: #315C45;
+}
+
+.status-active,
+.status-paused {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active {
+  color: #315C45;
+  background: #EDF3EE;
+}
+
+.status-paused {
+  color: #8A7447;
+  background: #F6F1E7;
+}
+
+.recurring-item-actions button {
+  border: 1px solid #E8EBE6;
+  border-radius: 7px;
+  padding: 7px 11px;
+  background: #FFFFFF;
+  color: #59665C;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.recurring-item-actions button:hover {
+  background: #EDF3EE;
+  border-color: #C9D8CC;
+  color: #315C45;
+}
+
+.recurring-item-actions button:last-child:hover {
+  background: #F8EEEE;
+  border-color: #EBD4D1;
+  color: #A65B55;
+}
+
+/* Empty state */
+
+.recurring-list .empty-state {
+  border-top: 1px solid #EDF0EC;
+  padding: 45px 20px;
+}
+
+.recurring-list .empty-state h3 {
+  color: #424B44;
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.recurring-list .empty-state p {
+  color: #858D87;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Animation */
+
+@keyframes recurringFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive recurring transactions */
+
+@media (max-width: 900px) {
+  .recurring-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .recurring-item-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content:has(.recurring-list) .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .recurring-form-card,
+  .recurring-list {
+    padding: 19px;
+  }
+
+  .recurring-form-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .recurring-form-card .add-button {
+    width: 100%;
+  }
+
+  .recurring-item-actions {
+    gap: 9px;
+  }
+
+  .recurring-item-actions strong {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   SAVINGS GOALS PAGE
+   ========================================= */
+
+.main-content:has(.goals-section) .summary-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.main-content:has(.goals-section) .summary-card {
+  padding: 23px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E8EBE6;
+  box-shadow: 0 3px 12px rgba(37, 42, 38, 0.025);
+}
+
+.main-content:has(.goals-section) .summary-card p {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.main-content:has(.goals-section) .summary-card h2 {
+  font-size: 24px;
+  color: #315C45;
+  overflow-wrap: anywhere;
+}
+
+.goal-form-card,
+.goals-section {
+  background: #FFFFFF;
+  border: 1px solid #E8EBE6;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 27px;
+  box-shadow: 0 4px 15px rgba(37, 42, 38, 0.025);
+}
+
+.goal-form-card h2,
+.goals-section > h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #252A26;
+  margin-bottom: 22px;
+}
+
+.goal-form-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.goal-form-card .form-group {
+  margin-bottom: 19px;
+}
+
+.goal-form-card .form-group label,
+.contribution-form label {
+  display: block;
+  color: #424B44;
+  font-size: 12px;
+  margin-bottom: 9px;
+  font-weight: 500;
+}
+
+.goal-form-card .form-group input,
+.contribution-form input {
+  width: 100%;
+  height: 45px;
+  padding: 0 13px;
+  border: 1px solid #E5EAE4;
+  background: #FBFCFB;
+  border-radius: 9px;
+  font-size: 13px;
+  color: #252A26;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.goal-form-card .form-group input:focus,
+.contribution-form input:focus {
+  background: #FFFFFF;
+  border-color: #315C45;
+  box-shadow: 0 0 0 3px rgba(49, 92, 69, 0.07);
+}
+
+.goal-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+  margin-top: 5px;
+}
+
+.goal-cancel-button {
+  padding: 11px 18px;
+  border: 1px solid #E5EAE4;
+  background: #FFFFFF;
+  color: #59665C;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.goal-cancel-button:hover {
+  background: #F5F7F4;
+}
+
+.goals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.goal-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #E8EBE6;
+  border-radius: 12px;
+  background: #FFFFFF;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.goal-card:hover {
+  border-color: #D1DDD2;
+  box-shadow: 0 5px 16px rgba(37, 42, 38, 0.04);
+}
+
+.goal-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.goal-card-header h3 {
+  color: #252A26;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.goal-card-header p {
+  color: #858D87;
+  font-size: 11px;
+  margin-bottom: 0;
+}
+
+.goal-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.goal-status.in-progress {
+  color: #315C45;
+  background: #EDF3EE;
+}
+
+.goal-status.completed {
+  color: #246A45;
+  background: #E5F3E9;
+}
+
+.goal-status.overdue {
+  color: #A65B55;
+  background: #F8EEEE;
+}
+
+.goal-amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.goal-amounts div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.goal-amounts span {
+  color: #858D87;
+  font-size: 11px;
+}
+
+.goal-amounts strong {
+  color: #252A26;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #EDF0EC;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  background: #315C45;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.goal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 22px;
+}
+
+.goal-progress-label span {
+  color: #858D87;
+  font-size: 10px;
+}
+
+.goal-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 16px;
+  border-top: 1px solid #EDF0EC;
+}
+
+.goal-card-actions button {
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.goal-contribute-button {
+  background: #315C45;
+  color: #FFFFFF;
+  border: 1px solid #315C45;
+}
+
+.goal-contribute-button:hover {
+  background: #254A36;
+}
+
+.goal-edit-button {
+  background: #FFFFFF;
+  color: #59665C;
+  border: 1px solid #E5EAE4;
+}
+
+.goal-edit-button:hover {
+  background: #EDF3EE;
+  color: #315C45;
+}
+
+.goal-delete-button {
+  background: #FFFFFF;
+  color: #A65B55;
+  border: 1px solid #EBD4D1;
+}
+
+.goal-delete-button:hover {
+  background: #F8EEEE;
+}
+
+.contribution-form {
+  display: block !important;
+  margin-top: 18px;
+  padding: 16px;
+  background: #F8F9F7;
+  border-radius: 9px;
+  border: 1px solid #E8EBE6;
+}
+
+.contribution-form input {
+  margin-bottom: 12px;
+}
+
+.contribution-form .goal-form-actions {
+  margin-top: 10px;
+}
+
+.goals-section .empty-state {
+  padding: 45px 20px;
+  border-top: 1px solid #EDF0EC;
+}
+
+.goals-section .empty-state h3 {
+  color: #424B44;
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.goals-section .empty-state p {
+  color: #858D87;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .main-content:has(.goals-section) .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .goals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content:has(.goals-section) .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-form-card,
+  .goals-section {
+    padding: 18px;
+  }
+
+  .goal-form-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-form-actions {
+    flex-wrap: wrap;
+  }
+
+  .goal-card {
+    padding: 17px;
+  }
+
+  .goal-card-header {
+    flex-direction: column;
+  }
+
+  .goal-progress-label {
+    flex-direction: column;
+  }
+}
+/* =================================
+   Dashboard Savings Goals
+================================= */
+
+.dashboard-goals-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.dashboard-goal-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: #F8FAF8;
+  border: 1px solid #E8EBE6;
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dashboard-goal-item:hover {
+  border-color: #B8CCBE;
+  box-shadow: 0 5px 16px rgba(49, 92, 69, 0.07);
+  transform: translateY(-2px);
+}
+
+.dashboard-goal-info {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashboard-goal-info strong {
+  color: #252A26;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.dashboard-goal-info span {
+  color: #858D87;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dashboard-goal-progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  background: #E5EBE6;
+  border-radius: 20px;
+}
+
+.dashboard-goal-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #315C45, #82A88D);
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.dashboard-goal-percentage {
+  color: #315C45;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 35px;
+  text-align: right;
+}
+
+/* Savings overview section spacing */
+.transactions-card:has(.dashboard-goals-list) {
+  margin-bottom: 22px;
+}
+
+.transactions-card:has(.dashboard-goals-list) .section-heading {
+  margin-bottom: 0;
+}
+
+/* Responsive savings goals */
+@media (max-width: 900px) {
+  .dashboard-goals-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-goal-item {
+    padding: 16px;
+  }
+
+  .dashboard-goal-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
